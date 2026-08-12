@@ -1,0 +1,193 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* ---- Color: Render Hue palette ---- */
+  --rh-bg: #0a0b0d;
+  --rh-bg-raised: #121316;
+  --rh-bg-elevated: #18191d;
+  --rh-line: #2a2b30;
+  --rh-line-soft: #1c1d21;
+
+  --rh-text: #f2efe9;
+  --rh-text-dim: #b5b2ac;
+  --rh-text-mute: #767470;
+
+  --rh-violet: #1cc9a0;
+  --rh-amber: #2d7f7f;
+  --rh-cyan: #1cc9a0;
+  --rh-magenta: #4fb0a8;
+  --rh-violet-dim: #1a5d5d;
+  --rh-amber-dim: #1a4052;
+
+  --rh-gradient: linear-gradient(90deg, #1a5d5d 0%, #1cc9a0 45%, #4fb0a8 100%);
+  --rh-gradient-soft: linear-gradient(90deg, rgba(28,201,160,0.2) 0%, rgba(79,176,168,0.2) 100%);
+  --rh-gradient-radial: radial-gradient(circle at 30% 20%, rgba(28,201,160,0.35), transparent 60%);
+
+  /* ---- Type ---- */
+  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* ---- Layout ---- */
+  --container: 1280px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* ---- Motion ---- */
+  --ease-render: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--rh-bg);
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--rh-bg);
+  color: var(--rh-text);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+::selection {
+  background: var(--rh-violet);
+  color: var(--rh-text);
+}
+
+/* Visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--rh-amber);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Shared utility classes ---- */
+.rh-container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+.rh-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rh-text-mute);
+}
+
+/*.rh-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rh-gradient);
+  flex-shrink: 0;
+}*/
+
+.rh-gradient-text {
+  background: var(--rh-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rh-heading {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  font-weight: 400;
+}
+
+.rh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.75rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  transition: transform 0.4s var(--ease-render), box-shadow 0.4s var(--ease-render);
+  white-space: nowrap;
+}
+
+.rh-btn-primary {
+  background: var(--rh-text);
+  color: var(--rh-bg);
+}
+
+.rh-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(28, 201, 160, 0.35);
+}
+
+.rh-btn-ghost {
+  border: 1px solid var(--rh-line);
+  color: var(--rh-text);
+}
+
+.rh-btn-ghost:hover {
+  border-color: var(--rh-amber);
+  transform: translateY(-2px);
+}
+
+.rh-section {
+  position: relative;
+  padding: clamp(5rem, 10vw, 9rem) 0;
+}
+
+.rh-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--rh-text-mute);
+  letter-spacing: 0.1em;
+}

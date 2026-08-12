@@ -1,0 +1,139 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  padding-top: 2px;
+  background: transparent;
+  transition: background 0.5s var(--ease-render), border-color 0.5s var(--ease-render);
+  border-bottom: 1px solid transparent;
+}
+
+.navbar--scrolled {
+  background: rgba(10, 11, 13, 0.85);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rh-line-soft);
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+}
+
+.navbar__mark {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.navbar__mark-logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.navbar__mark-text {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.navbar__links {
+  display: flex;
+  gap: 2.5rem;
+}
+
+.navbar__link {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--rh-text-dim);
+  position: relative;
+  padding: 0.25rem 0;
+  transition: color 0.3s ease;
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: var(--rh-gradient);
+  transition: width 0.35s var(--ease-render);
+}
+
+.navbar__link:hover,
+.navbar__link.is-active {
+  color: var(--rh-text);
+}
+
+.navbar__link:hover::after,
+.navbar__link.is-active::after {
+  width: 100%;
+}
+
+.navbar__cta {
+  padding: 0.6rem 1.3rem;
+  font-size: 0.85rem;
+}
+
+.navbar__burger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  width: 28px;
+  z-index: 110;
+}
+
+.navbar__burger span {
+  height: 1.5px;
+  width: 100%;
+  background: var(--rh-text);
+  transition: transform 0.35s var(--ease-render), opacity 0.35s ease;
+}
+
+.navbar__burger.is-open span:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+.navbar__burger.is-open span:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+.navbar__mobile {
+  position: fixed;
+  inset: 0;
+  top: 72px;
+  background: var(--rh-bg);
+  flex-direction: column;
+  padding: 2.5rem var(--gutter);
+  gap: 1.75rem;
+  border-top: 1px solid var(--rh-line-soft);
+}
+
+.mobile-link {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  text-transform: uppercase;
+  color: var(--rh-text);
+}
+
+.mobile-link--cta {
+  background: var(--rh-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@media (max-width: 880px) {
+  .navbar__links,
+  .navbar__cta {
+    display: none;
+  }
+  .navbar__burger {
+    display: flex;
+  }
+}

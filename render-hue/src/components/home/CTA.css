@@ -1,0 +1,39 @@
+.cta {
+  border-top: 1px solid var(--rh-line-soft);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta__glow {
+  position: absolute;
+  bottom: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 500px;
+  background: var(--rh-gradient-radial);
+  filter: blur(60px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.cta__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cta__title {
+  font-size: clamp(2.75rem, 8vw, 6rem);
+  margin-bottom: 1.75rem;
+}
+
+.cta__sub {
+  color: var(--rh-text-dim);
+  font-size: 1.1rem;
+  max-width: 44ch;
+  margin-bottom: 2.5rem;
+}

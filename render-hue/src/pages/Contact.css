@@ -1,0 +1,124 @@
+.ct-hero {
+  padding-top: clamp(7rem, 14vw, 11rem);
+  padding-bottom: 1rem;
+}
+
+.ct-hero__title {
+  font-size: clamp(2.5rem, 6.5vw, 4.6rem);
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.ct-hero__sub {
+  color: var(--rh-text-dim);
+  font-size: 1.05rem;
+  max-width: 50ch;
+}
+
+.ct-body {
+  padding-bottom: clamp(5rem, 9vw, 8rem);
+}
+
+.ct-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 4rem;
+}
+
+.ct-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ct-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ct-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--rh-text-dim);
+}
+
+.ct-field input,
+.ct-field select,
+.ct-field textarea {
+  background: var(--rh-bg-raised);
+  border: 1px solid var(--rh-line);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  color: var(--rh-text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: border-color 0.3s ease;
+  resize: vertical;
+}
+
+.ct-field input:focus,
+.ct-field select:focus,
+.ct-field textarea:focus {
+  border-color: var(--rh-violet);
+}
+
+.ct-submit {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+.ct-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ct-status {
+  font-size: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+}
+
+.ct-status--ok {
+  background: rgba(124, 92, 255, 0.1);
+  border: 1px solid var(--rh-violet-dim);
+  color: var(--rh-text-dim);
+}
+
+.ct-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  border-left: 1px solid var(--rh-line-soft);
+  padding-left: 2.5rem;
+  height: fit-content;
+}
+
+.ct-info__block a,
+.ct-info__block p {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+}
+
+.ct-info__block a {
+  color: var(--rh-text);
+}
+
+.ct-info__block p {
+  color: var(--rh-text-dim);
+}
+
+@media (max-width: 880px) {
+  .ct-grid {
+    grid-template-columns: 1fr;
+  }
+  .ct-info {
+    border-left: none;
+    border-top: 1px solid var(--rh-line-soft);
+    padding-left: 0;
+    padding-top: 2.25rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+}
