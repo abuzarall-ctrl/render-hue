@@ -1,0 +1,36 @@
+.skill-png-wrapper{
+  position: relative;
+  width: 420px;
+  height: 300px;
+  display: block;
+  margin: 0 auto;
+  perspective: 1200px;
+}
+.skill-png{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: translateZ(0) scale(0.98) rotateX(6deg);
+  filter: drop-shadow(0 12px 30px rgba(0,0,0,0.6)) saturate(1.1) contrast(1.02);
+  transition: opacity 1s ease, transform 1s cubic-bezier(.2,.9,.2,1), filter 1s ease;
+  border-radius: 8px;
+}
+.skill-png.on{
+  opacity: 1;
+  transform: translateZ(0) scale(1) rotateX(0deg);
+  filter: drop-shadow(0 16px 40px rgba(0,0,0,0.65)) saturate(1.05) contrast(1.03) blur(0);
+}
+.skill-png.off{
+  opacity: 0;
+  transform: translateZ(0) scale(0.98) rotateX(6deg);
+}
+
+@media (max-width: 900px){
+  .skill-png-wrapper{ width: 320px; height: 240px; }
+}
+@media (max-width: 600px){
+  .skill-png-wrapper{ width: 260px; height: 200px; }
+}

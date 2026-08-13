@@ -149,7 +149,7 @@ in motion.</span>
             <span className="word">your</span> <span className="word rh-gradient-text">design</span>
           </span>
           <span className="line">
-            <span className="word">into</span> <span className="word">automate</span>
+            <span className="word">into</span> <span className="word">automation</span>
           </span>
         </h1>
 
@@ -191,56 +191,16 @@ in motion.</span>
   );
 }
 
+// image rotator removed — replaced with `HeroSlideshow` (see src/components/HeroSlideshow.jsx)
+
+import SkillShowcaseR3F from '../SkillShowcaseR3F';
+import SkillShowcasePNG from '../SkillShowcasePNG';
+
 function ServiceInterface() {
   return (
-    <div className="service-interface" aria-hidden="true">
-      <div className="service-interface__streak" />
-      <div className="service-interface__topbar">
-        <span className="service-interface__brand"><i /> RH / STUDIO</span>
-        <span className="service-interface__status">LIVE</span>
-      </div>
-
-      <div className="service-scene service-scene--web">
-        <span className="service-scene__label">01 / Web Application Development</span>
-        <div className="web-dashboard">
-          <div className="web-dashboard__sidebar"><i /><i /><i /><i /></div>
-          <div className="web-dashboard__content">
-            <div className="web-dashboard__heading"><b /><span /></div>
-            <div className="web-dashboard__cards"><i /><i /><i /></div>
-            <div className="web-dashboard__chart"><span /><span /><span /><span /><span /><span /><span /></div>
-          </div>
-        </div>
-      </div>
-
-      <div className="service-scene service-scene--graphic">
-        <span className="service-scene__label">02 / Graphic Design</span>
-        <div className="graphic-workspace">
-          <div className="graphic-workspace__type">Aa</div>
-          <div className="graphic-workspace__poster"><b>FORM</b><span /><i /></div>
-          <div className="graphic-workspace__palette"><i /><i /><i /><i /></div>
-        </div>
-      </div>
-
-      <div className="service-scene service-scene--automation">
-        <span className="service-scene__label">03 / AI &amp; Workflow Automation</span>
-        <div className="automation-flow">
-          <div className="automation-flow__line automation-flow__line--one" />
-          <div className="automation-flow__line automation-flow__line--two" />
-          <div className="automation-flow__node automation-flow__node--start">IN</div>
-          <div className="automation-flow__node automation-flow__node--ai">AI</div>
-          <div className="automation-flow__node automation-flow__node--end">OK</div>
-          <span className="automation-flow__pulse" />
-        </div>
-      </div>
-
-      <div className="service-scene service-scene--ux">
-        <span className="service-scene__label">04 / UI/UX Design</span>
-        <div className="ux-system">
-          <div className="ux-system__nav"><i /><span /><span /></div>
-          <div className="ux-system__grid"><i /><i /><i /><i /></div>
-          <div className="ux-system__tokens"><span /><span /><span /></div>
-        </div>
-      </div>
+    <div className="service-interface">
+      {/* PNG-based showcase for reliable browser rendering */}
+      <SkillShowcasePNG />
     </div>
   );
 }
