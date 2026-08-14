@@ -23,10 +23,13 @@
   display: flex;
   align-items: center;
   background: var(--rh-bg);
+  will-change: opacity, transform, z-index;
 }
 
 .process-panel:first-child {
   position: relative;
+  opacity: 1;
+  z-index: 1;
 }
 
 .process-panel__inner {

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import uiux from '../assets/Gemini_Generated_Image_c3vn3oc3vn3oc3vn.png';
-import graphic from '../assets/Gemini_Generated_Image_cmrwhncmrwhncmrw.png';
-import saas from '../assets/Gemini_Generated_Image_kkn5hckkn5hckkn5.png';
-import ai from '../assets/Gemini_Generated_Image_ud573wud573wud57.png';
+import image1 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_25_AM-removebg-preview.png';
+import image2 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_32_AM-removebg-preview.png';
+import image3 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_39_AM-removebg-preview.png';
+import image4 from '../assets/ChatGPT_Image_Aug_14__2026__11_57_26_AM-removebg-preview.png';
 import './SkillShowcasePNG.css';
 
 const IMAGES = [
-  { src: uiux, alt: 'UI/UX Design showcase' },
-  { src: graphic, alt: 'Graphic Designing showcase' },
-  { src: saas, alt: 'SaaS Project showcase' },
-  { src: ai, alt: 'AI Automation showcase' },
+  { src: image1, alt: 'Showcase image 1' },
+  { src: image2, alt: 'Showcase image 2' },
+  { src: image3, alt: 'Showcase image 3' },
+  { src: image4, alt: 'Showcase image 4' },
 ];
 
 export default function SkillShowcasePNG() {

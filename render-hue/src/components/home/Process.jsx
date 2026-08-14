@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+gsap.registerPlugin(ScrollTrigger);
+
 const STEPS = [
   {
     n: '01',
@@ -25,8 +27,10 @@ const STEPS = [
   },
 ];
 
-// Lower = faster scroll-through. 100 was 1 full screen of scroll per panel.
-const SCROLL_PER_PANEL = 30;
+// Lower = faster scroll-through. 100 is one full screen of scroll per panel.
+const SCROLL_PER_PANEL = 45;
+const PANEL_TRANSITION_DURATION = 0.8;
+const LATER_PANEL_TRANSITION_DURATION = 1.05;
 
 export default function Process() {
   const root = useRef(null);
@@ -38,44 +42,64 @@ export default function Process() {
       const mm = gsap.matchMedia();
 
       mm.add('(min-width: 500px)', () => {
-        const st = ScrollTrigger.create({
-          trigger: trackRef.current,
-          start: 'top top',
-          end: () => `+=${(panels.length - 1) * SCROLL_PER_PANEL}%`,
-          pin: true,
-          scrub: 1,
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: trackRef.current,
+            start: 'top top',
+            end: () => `+=${(panels.length - 1) * SCROLL_PER_PANEL}%`,
+            scrub: 1,
+            pin: true,
+          },
         });
 
+        // Panel 1 (Frame) starts visible
+        gsap.set(panels[0], { autoAlpha: 1, scale: 1, zIndex: 1 });
+
+        // Each step gets one complete, equal-length transition. Keeping the
+        // outgoing panel at the same timeline position prevents title/text
+        // from lingering beneath the incoming panel.
         panels.forEach((panel, i) => {
           if (i === 0) return;
-          const stepHeight = window.innerHeight * (SCROLL_PER_PANEL / 100);
-          gsap.fromTo(
+          const transitionStart = i === 1
+            ? 0
+            : PANEL_TRANSITION_DURATION + (i - 2) * LATER_PANEL_TRANSITION_DURATION;
+          const transitionDuration = i === 1
+            ? PANEL_TRANSITION_DURATION
+            : LATER_PANEL_TRANSITION_DURATION;
+
+          tl.fromTo(
             panel,
-            { autoAlpha: 0, scale: 0.85, zIndex: i },
+            { autoAlpha: 0, scale: 0.85 },
             {
               autoAlpha: 1,
               scale: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: trackRef.current,
-                start: `top+=${(i - 1) * stepHeight} top`,
-                end: `top+=${i * stepHeight} top`,
-                scrub: true,
-              },
-            }
+              duration: transitionDuration,
+              ease: 'power1.out',
+            },
+            transitionStart
+          );
+
+          tl.to(
+            panels[i - 1],
+            {
+              autoAlpha: 0,
+              scale: 0.95,
+              duration: transitionDuration,
+              ease: 'power1.out',
+            },
+            transitionStart
           );
         });
-
-        return () => st.kill();
       });
 
       mm.add('(max-width: 899px)', () => {
-        panels.forEach((panel) => {
+        panels.forEach((panel, i) => {
           gsap.from(panel, {
             y: 50,
             opacity: 0,
-            duration: 0.7,
+            duration: 0.8,
             ease: 'power3.out',
+            delay: i * 0.12,
             scrollTrigger: { trigger: panel, start: 'top 85%' },
           });
         });
