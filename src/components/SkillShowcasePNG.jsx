@@ -16,7 +16,6 @@ const IMAGES = [
 const HOLD_MS = 3600;
 const TRANSITION_MS = 1000;
 
-/* Ken Burns presets: each slide gets unique zoom + pan direction */
 const KB_PRESETS = [
   { from: { scale: 1, x: -2, y: -1 }, to: { scale: 1.12, x: 2, y: 1 } },
   { from: { scale: 1.08, x: 2, y: 1 }, to: { scale: 1, x: -2, y: -1 } },
@@ -33,8 +32,11 @@ export default function SkillShowcasePNG() {
   const activeRef = useRef(0);
   const timerRef = useRef(null);
   const kbTweenRef = useRef(null);
+  const transitioningRef = useRef(false);
 
   const goTo = useCallback((nextIdx) => {
+    if (transitioningRef.current) return;
+
     const root = rootRef.current;
     if (!root) return;
 
@@ -48,12 +50,13 @@ export default function SkillShowcasePNG() {
 
     if (!prevSlide || !nextSlide) return;
 
-    /* kill any running Ken Burns */
+    transitioningRef.current = true;
+
     if (kbTweenRef.current) {
       kbTweenRef.current.kill();
     }
 
-    /* --- Scan-line sweep --- */
+    /* Scan-line sweep */
     if (scan) {
       gsap.fromTo(scan,
         { x: '-100%', opacity: 1 },
@@ -61,39 +64,28 @@ export default function SkillShowcasePNG() {
       );
     }
 
-    /* --- Transition timeline --- */
-    const tl = gsap.timeline();
-
-    /* outgoing: scale up + fade */
-    tl.to(prevSlide, {
-      scale: 1.08,
-      opacity: 0,
-      duration: TRANSITION_MS / 1000,
-      ease: 'power2.inOut',
-    }, 0);
-
-    /* incoming: start slightly scaled down, fade in + settle */
-    tl.fromTo(nextSlide,
-      { opacity: 0, scale: 0.92, y: 12 },
-      { opacity: 1, scale: 1, y: 0, duration: TRANSITION_MS / 1000, ease: 'power3.out' },
-      0
-    );
-
-    /* label swap */
+    /* Set the correct label text IMMEDIATELY */
     if (label) {
-      tl.to(label, {
-        y: -8, opacity: 0, duration: 0.2, ease: 'power2.in',
+      label.textContent = IMAGES[nextIdx].label;
+    }
+
+    /* Fade out label first */
+    if (label) {
+      gsap.to(label, {
+        opacity: 0,
+        y: -6,
+        duration: 0.2,
+        ease: 'power2.in',
         onComplete: () => {
-          label.textContent = IMAGES[nextIdx].label;
           gsap.fromTo(label,
-            { y: 8, opacity: 0 },
+            { y: 6, opacity: 0 },
             { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }
           );
         }
-      }, 0);
+      });
     }
 
-    /* dots */
+    /* Dots */
     dotRefs.current.forEach((dot, i) => {
       if (!dot) return;
       gsap.to(dot, {
@@ -104,13 +96,37 @@ export default function SkillShowcasePNG() {
       });
     });
 
-    /* --- Ken Burns on incoming --- */
+    /* Outgoing slide: fade out + scale up */
+    gsap.to(prevSlide, {
+      scale: 1.08,
+      opacity: 0,
+      duration: TRANSITION_MS / 1000,
+      ease: 'power2.inOut',
+    });
+
+    /* Incoming slide: fade in from slightly smaller */
+    gsap.fromTo(nextSlide,
+      { opacity: 0, scale: 0.92, y: 12 },
+      {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: TRANSITION_MS / 1000,
+        ease: 'power3.out',
+        onComplete: () => {
+          transitioningRef.current = false;
+        }
+      }
+    );
+
+    /* Ken Burns on incoming */
     const kb = KB_PRESETS[nextIdx % KB_PRESETS.length];
-    gsap.set(nextSlide, { ...kb.from });
+    gsap.set(nextSlide, { ...kb.from, opacity: 0 });
     kbTweenRef.current = gsap.to(nextSlide, {
       ...kb.to,
       duration: HOLD_MS / 1000,
       ease: 'none',
+      delay: TRANSITION_MS / 1000,
     });
 
     activeRef.current = nextIdx;
@@ -129,7 +145,7 @@ export default function SkillShowcasePNG() {
       timerRef.current = setTimeout(tick, HOLD_MS + TRANSITION_MS);
     };
 
-    /* initial Ken Burns on first slide */
+    /* Initial Ken Burns on first slide */
     const firstKb = KB_PRESETS[0];
     if (slideRefs.current[0]) {
       gsap.set(slideRefs.current[0], { ...firstKb.from, opacity: 1 });
@@ -150,15 +166,11 @@ export default function SkillShowcasePNG() {
 
   return (
     <div className="ss-showcase" ref={rootRef}>
-      {/* Animated gradient border */}
       <div className="ss-showcase__border" aria-hidden="true" />
 
-      {/* Glass frame */}
       <div className="ss-showcase__frame">
-        {/* Scan line overlay */}
         <div className="ss-showcase__scan" ref={scanRef} aria-hidden="true" />
 
-        {/* Images */}
         {IMAGES.map((img, i) => (
           <img
             key={i}
@@ -172,16 +184,13 @@ export default function SkillShowcasePNG() {
           />
         ))}
 
-        {/* Bottom gradient fade */}
         <div className="ss-showcase__fade" aria-hidden="true" />
       </div>
 
-      {/* Label */}
       <p className="ss-showcase__label" ref={labelRef}>
         {IMAGES[0].label}
       </p>
 
-      {/* Dots */}
       <div className="ss-showcase__dots">
         {IMAGES.map((_, i) => (
           <button

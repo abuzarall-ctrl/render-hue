@@ -12,42 +12,21 @@
   gap: 0;
 }
 
-/* --- Animated gradient border --- */
+/* --- Animated gradient border (hidden) --- */
 .ss-showcase__border {
-  position: absolute;
-  inset: -2px;
-  border-radius: 16px;
-  background: conic-gradient(
-    from 0deg,
-    var(--rh-cyan),
-    transparent 40%,
-    transparent 60%,
-    var(--rh-magenta)
-  );
-  opacity: 0.45;
-  animation: ss-border-spin 5s linear infinite;
-  z-index: 0;
+  display: none;
 }
 
-@keyframes ss-border-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* --- Glass frame --- */
+/* --- Glass frame (removed box) --- */
 .ss-showcase__frame {
   position: relative;
   width: 100%;
   flex: 1;
   min-height: 0;
-  border-radius: 14px;
+  border-radius: 0;
   overflow: hidden;
   z-index: 1;
-  background: rgba(14, 15, 18, 0.7);
-  backdrop-filter: blur(2px);
-  box-shadow:
-    0 0 0 1px rgba(28, 201, 160, 0.1),
-    0 25px 60px -12px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: transparent;
 }
 
 /* --- Scan-line overlay --- */
@@ -78,7 +57,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 14px;
+  padding: 0;
   will-change: transform, opacity;
   pointer-events: none;
   transform-origin: center center;
@@ -152,22 +131,14 @@
    ========================================================= */
 
 @media (max-width: 900px) {
-  .ss-showcase__frame {
-    border-radius: 12px;
-  }
-
   .ss-showcase__slide {
-    padding: 10px;
+    padding: 0;
   }
 }
 
 @media (max-width: 600px) {
-  .ss-showcase__frame {
-    border-radius: 10px;
-  }
-
   .ss-showcase__slide {
-    padding: 8px;
+    padding: 0;
   }
 
   .ss-showcase__label {
@@ -189,10 +160,6 @@
    ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .ss-showcase__border {
-    animation: none;
-  }
-
   .ss-showcase__slide {
     transition: opacity 0.3s ease !important;
     transform: none !important;
