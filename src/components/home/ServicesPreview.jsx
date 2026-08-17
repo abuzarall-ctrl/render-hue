@@ -2,99 +2,104 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FiGlobe, FiLayers, FiCpu, FiCompass } from 'react-icons/fi'; 
+import { FiGlobe, FiLayers, FiCpu, FiCompass } from 'react-icons/fi';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// 2. Update the array to hold the Icon components directly
 const SERVICES = [
   {
-    icon: FiGlobe, // Web Apps Icon
+    icon: FiGlobe,
+    code: 'RH-01',
     title: 'Web Applications',
     desc: 'Full-stack products built on React and Node — fast, scalable, and made to handle real traffic.',
   },
   {
-    icon: FiLayers, // Graphic Design Icon
+    icon: FiLayers,
+    code: 'RH-02',
     title: 'Graphic Design',
     desc: 'Brand identity, motion graphics, and visual systems that hold together across every surface.',
   },
   {
-    icon: FiCpu, // AI Automation Icon
+    icon: FiCpu,
+    code: 'RH-03',
     title: 'AI Automation',
     desc: 'n8n-powered workflows that connect your tools and remove the manual work from your operations.',
   },
   {
-    icon: FiCompass, // Absolute Guider Icon
+    icon: FiCompass,
+    code: 'RH-04',
     title: 'Absolute Guider',
     desc: 'End-to-end consulting that guides a project from first sketch to shipped, supported product.',
   },
 ];
-
-export function Services() {
-  // Your existing GSAP animations or setup can stay here...
-
-  return (
-    <section className="rh-section">
-      <div className="rh-container">
-        <div className="services-grid">
-          {SERVICES.map((service, index) => {
-            // Capitalize the dynamically loaded component variable name
-            const IconComponent = service.icon;
-
-            return (
-              <div key={index} className="service-card">
-                <div className="service-card__header">
-                  {/* 3. Render the dynamic React Icon component */}
-                  <div className="service-icon__wrapper">
-                    <IconComponent size={24} className="service-icon" />
-                  </div>
-                </div>
-
-                <h3 className="rh-heading">{service.title}</h3>
-                <p>{service.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default function ServicesPreview() {
   const root = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      /* heading reveal */
       gsap.from('.sp__head', {
-        y: 40,
+        y: 50,
         opacity: 0,
-        duration: 0.9,
+        duration: 1,
         ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.sp__head',
-          start: 'top 85%',
-        },
+        scrollTrigger: { trigger: '.sp__head', start: 'top 85%' },
       });
 
+      /* cards staggered reveal with scale + rotation */
       const cards = gsap.utils.toArray('.sp-card');
       cards.forEach((card, i) => {
-        gsap.fromTo(
-          card,
-          { y: 80, opacity: 0, scale: 0.94 },
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 90%',
+            toggleActions: 'play none none none',
+          },
+        });
+
+        tl.from(card, {
+          y: 80,
+          opacity: 0,
+          rotateX: 8,
+          scale: 0.92,
+          duration: 1,
+          ease: 'power3.out',
+          delay: i * 0.1,
+        });
+
+        /* inner elements stagger */
+        tl.from(
+          card.querySelectorAll('.sp-card__code, .sp-card__title, .sp-card__desc, .sp-card__arrow'),
           {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 88%',
-            },
-            delay: i * 0.05,
-          }
+            y: 20,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: 'power2.out',
+          },
+          '-=0.5'
         );
+      });
+
+      /* magnetic hover on cards */
+      cards.forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left - rect.width / 2) * 0.04;
+          const y = (e.clientY - rect.top - rect.height / 2) * 0.04;
+          gsap.to(card, { x, y, duration: 0.4, ease: 'power2.out' });
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' });
+        });
+      });
+
+      /* animated border line on hover */
+      cards.forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          gsap.fromTo(card, { '--border-progress': '0%' }, { '--border-progress': '100%', duration: 0.6, ease: 'power2.out' });
+        });
       });
     }, root);
 
@@ -112,14 +117,20 @@ export default function ServicesPreview() {
         </div>
 
         <div className="sp-grid">
-          {SERVICES.map((s) => (
-            <Link to="/services" key={s.code} className="sp-card">
-              <span className="sp-card__code">{s.code}</span>
-              <h3 className="sp-card__title">{s.title}</h3>
-              <p className="sp-card__desc">{s.desc}</p>
-              <span className="sp-card__arrow" aria-hidden="true">→</span>
-            </Link>
-          ))}
+          {SERVICES.map((s) => {
+            const Icon = s.icon;
+            return (
+              <Link to="/services" key={s.code} className="sp-card">
+                <span className="sp-card__code">{s.code}</span>
+                <div className="sp-card__icon">
+                  <Icon size={22} />
+                </div>
+                <h3 className="sp-card__title">{s.title}</h3>
+                <p className="sp-card__desc">{s.desc}</p>
+                <span className="sp-card__arrow" aria-hidden="true">→</span>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

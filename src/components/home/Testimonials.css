@@ -14,37 +14,55 @@
 .testimonials__grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 2rem;
+  gap: 1.5rem;
+  perspective: 1200px;
 }
 
 .testimonial-card {
-  background: linear-gradient(135deg, rgba(28, 201, 160, 0.05), rgba(79, 176, 168, 0.05));
+  position: relative;
+  background: rgba(18, 19, 22, 0.5);
   border: 1px solid var(--rh-line-soft);
   border-radius: var(--radius-md);
   padding: 2.5rem;
-  transition: all 0.4s var(--ease-render);
+  transition: all 0.5s var(--ease-render);
   display: flex;
   flex-direction: column;
+  will-change: transform;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  backdrop-filter: blur(6px);
+}
+
+.testimonial-card::before {
+  content: '\201C';
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  font-size: 5rem;
+  font-family: Georgia, serif;
+  line-height: 1;
+  color: var(--rh-cyan);
+  opacity: 0.08;
+  pointer-events: none;
 }
 
 .testimonial-card:hover {
-  background: linear-gradient(135deg, rgba(28, 201, 160, 0.1), rgba(79, 176, 168, 0.1));
-  border-color: var(--rh-line);
-  transform: translateY(-4px);
+  background: rgba(28, 201, 160, 0.06);
+  border-color: rgba(28, 201, 160, 0.2);
+  box-shadow: 0 25px 60px -15px rgba(28, 201, 160, 0.1);
 }
 
 .testimonial-card.is-featured {
-  background: linear-gradient(135deg, rgba(28, 201, 160, 0.12), rgba(79, 176, 168, 0.08));
-  border: 1px solid var(--rh-line);
-  grid-column: span 1;
+  background: rgba(28, 201, 160, 0.08);
+  border: 1px solid rgba(28, 201, 160, 0.15);
 }
 
 .testimonial-card.is-featured:hover {
-  background: linear-gradient(135deg, rgba(28, 201, 160, 0.15), rgba(79, 176, 168, 0.12));
+  background: rgba(28, 201, 160, 0.12);
 }
 
 .testimonial-quote {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   line-height: 1.8;
   color: var(--rh-text);
   margin-bottom: 1.5rem;
@@ -73,9 +91,5 @@
 @media (max-width: 880px) {
   .testimonials__grid {
     grid-template-columns: 1fr;
-  }
-
-  .testimonial-card.is-featured {
-    grid-column: span 1;
   }
 }

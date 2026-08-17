@@ -18,6 +18,28 @@
   pointer-events: none;
 }
 
+.cta__particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cta__particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--rh-cyan);
+  opacity: 0.25;
+}
+
+.cta__particle:nth-child(1) { left: 20%; top: 30%; }
+.cta__particle:nth-child(2) { left: 75%; top: 25%; }
+.cta__particle:nth-child(3) { left: 40%; top: 60%; }
+.cta__particle:nth-child(4) { left: 85%; top: 55%; }
+.cta__particle:nth-child(5) { left: 15%; top: 70%; }
+.cta__particle:nth-child(6) { left: 60%; top: 40%; }
+
 .cta__inner {
   position: relative;
   z-index: 1;

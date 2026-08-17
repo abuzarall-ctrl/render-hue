@@ -14,9 +14,26 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const navRef = useRef(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    let lastScroll = 0;
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 40);
+
+      /* hide/show on scroll direction */
+      if (navRef.current) {
+        if (y > lastScroll && y > 200) {
+          gsap.to(navRef.current, { y: -100, duration: 0.3, ease: 'power2.in' });
+        } else {
+          gsap.to(navRef.current, { y: 0, duration: 0.4, ease: 'power2.out' });
+        }
+      }
+      lastScroll = y;
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -38,7 +55,7 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`} ref={navRef}>
       <div className="navbar__inner rh-container">
         <Link to="/" className="navbar__mark" onClick={() => setMenuOpen(false)}>
           <img src={logo} alt="Render Hue" className="navbar__mark-logo" />

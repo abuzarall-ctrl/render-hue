@@ -34,22 +34,72 @@ export default function Testimonials() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      /* heading */
       gsap.from('.testimonials__head', {
-        y: 30,
+        y: 40,
         opacity: 0,
-        duration: 0.8,
+        duration: 1,
         ease: 'power3.out',
         scrollTrigger: { trigger: '.testimonials__head', start: 'top 85%' },
       });
 
+      /* cards staggered with quote character reveal */
       gsap.utils.toArray('.testimonial-card').forEach((card, i) => {
-        gsap.from(card, {
-          y: 50,
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: card, start: 'top 90%', toggleActions: 'play none none none' },
+        });
+
+        tl.from(card, {
+          y: 60,
           opacity: 0,
-          duration: 0.8,
+          rotateX: 6,
+          scale: 0.94,
+          duration: 1,
           ease: 'power3.out',
-          scrollTrigger: { trigger: card, start: 'top 88%' },
-          delay: (i % 2) * 0.1,
+          delay: (i % 2) * 0.15,
+        });
+
+        /* quote mark pop */
+        tl.from(
+          card.querySelector('.testimonial-quote'),
+          {
+            opacity: 0,
+            y: 20,
+            duration: 0.6,
+            ease: 'power2.out',
+          },
+          '-=0.5'
+        );
+
+        /* meta slide up */
+        tl.from(
+          card.querySelector('.testimonial-meta'),
+          {
+            y: 15,
+            opacity: 0,
+            duration: 0.5,
+            ease: 'power2.out',
+          },
+          '-=0.3'
+        );
+      });
+
+      /* hover tilt */
+      gsap.utils.toArray('.testimonial-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          gsap.to(card, {
+            rotateY: x * 6,
+            rotateX: -y * 6,
+            transformPerspective: 800,
+            duration: 0.4,
+            ease: 'power2.out',
+          });
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' });
         });
       });
     }, root);

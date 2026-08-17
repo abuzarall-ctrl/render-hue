@@ -17,22 +17,100 @@ export default function PortfolioPreview() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      /* heading */
       gsap.from('.pp__head', {
-        y: 40,
+        y: 50,
         opacity: 0,
-        duration: 0.8,
+        duration: 1,
         ease: 'power3.out',
         scrollTrigger: { trigger: '.pp__head', start: 'top 85%' },
       });
 
+      /* cards staggered with rotation + parallax */
       gsap.utils.toArray('.pp-card').forEach((card, i) => {
-        gsap.from(card, {
-          y: 60,
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: card, start: 'top 92%', toggleActions: 'play none none none' },
+        });
+
+        tl.from(card, {
+          y: 100,
           opacity: 0,
-          duration: 0.8,
-          delay: (i % 2) * 0.1,
+          rotateY: i % 2 === 0 ? -8 : 8,
+          scale: 0.88,
+          duration: 1.2,
           ease: 'power3.out',
-          scrollTrigger: { trigger: card, start: 'top 90%' },
+          delay: (i % 2) * 0.15,
+        });
+
+        /* visual zoom in */
+        tl.from(
+          card.querySelector('.pp-card__visual'),
+          {
+            scale: 1.2,
+            duration: 0.8,
+            ease: 'power2.out',
+          },
+          '-=0.8'
+        );
+
+        /* meta slide up */
+        tl.from(
+          card.querySelector('.pp-card__meta'),
+          {
+            y: 20,
+            opacity: 0,
+            duration: 0.6,
+            ease: 'power2.out',
+          },
+          '-=0.4'
+        );
+      });
+
+      /* parallax on scroll for visuals */
+      gsap.utils.toArray('.pp-card__visual').forEach((visual) => {
+        gsap.to(visual, {
+          y: -30,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: visual.closest('.pp-card'),
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.5,
+          },
+        });
+      });
+
+      /* hover tilt */
+      gsap.utils.toArray('.pp-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          gsap.to(card, {
+            rotateY: x * 8,
+            rotateX: -y * 8,
+            transformPerspective: 900,
+            duration: 0.4,
+            ease: 'power2.out',
+          });
+          /* parallax the visual inside */
+          const visual = card.querySelector('.pp-card__visual');
+          if (visual) {
+            gsap.to(visual, {
+              x: x * 15,
+              y: y * 15,
+              scale: 1.06,
+              duration: 0.4,
+              ease: 'power2.out',
+            });
+          }
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' });
+          const visual = card.querySelector('.pp-card__visual');
+          if (visual) {
+            gsap.to(visual, { x: 0, y: 0, scale: 1, duration: 0.7, ease: 'elastic.out(1, 0.5)' });
+          }
         });
       });
     }, root);

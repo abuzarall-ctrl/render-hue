@@ -34,6 +34,7 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
+  perspective: 1200px;
 }
 
 .pp-card {
@@ -41,11 +42,20 @@
   border: 1px solid var(--rh-line-soft);
   overflow: hidden;
   background: var(--rh-bg-raised);
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: box-shadow 0.5s var(--ease-render), border-color 0.5s ease;
+}
+
+.pp-card:hover {
+  border-color: rgba(28, 201, 160, 0.2);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(28, 201, 160, 0.08);
 }
 
 .pp-card__visual {
   aspect-ratio: 16 / 10;
   transition: transform 0.6s var(--ease-render);
+  will-change: transform;
 }
 
 .pp-card:hover .pp-card__visual {
@@ -58,6 +68,11 @@
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--rh-line-soft);
+  transition: background 0.4s ease;
+}
+
+.pp-card:hover .pp-card__meta {
+  background: rgba(28, 201, 160, 0.03);
 }
 
 .pp-card__meta h3 {

@@ -226,3 +226,45 @@ ul {
   color: var(--rh-text-mute);
   letter-spacing: 0.1em;
 }
+
+/* ---- Global Animation Utilities ---- */
+.will-change-transform { will-change: transform; }
+.preserve-3d { transform-style: preserve-3d; }
+
+/* Smooth section divider lines */
+.rh-section + .rh-section {
+  border-top: 1px solid var(--rh-line-soft);
+}
+
+/* Button ripple effect */
+.rh-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.rh-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), rgba(255,255,255,0.15), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.rh-btn:active::after {
+  opacity: 1;
+}
+
+/* Focus ring animation */
+:focus-visible {
+  outline: 2px solid var(--rh-cyan);
+  outline-offset: 3px;
+  border-radius: 2px;
+  animation: focus-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes focus-pulse {
+  0%, 100% { outline-color: var(--rh-cyan); }
+  50% { outline-color: var(--rh-magenta); }
+}

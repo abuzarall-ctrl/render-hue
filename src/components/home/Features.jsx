@@ -50,30 +50,87 @@ export default function Features() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      /* heading */
       gsap.from('.features__head', {
-        y: 30,
+        y: 40,
         opacity: 0,
-        duration: 0.8,
+        duration: 1,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: '.features__head',
           start: 'top 85%',
-          toggleActions: 'play reverse play reverse',
+          toggleActions: 'play none none none',
         },
       });
 
+      /* feature items with 3D tilt entrance */
       gsap.utils.toArray('.feature-item').forEach((item, i) => {
-        gsap.from(item, {
-          y: 40,
-          opacity: 0,
-          duration: 0.7,
-          ease: 'power3.out',
+        const tl = gsap.timeline({
           scrollTrigger: {
             trigger: item,
-            start: 'top 90%',
-            toggleActions: 'play reverse play reverse',
+            start: 'top 92%',
+            toggleActions: 'play none none none',
           },
-          delay: (i % 3) * 0.08,
+        });
+
+        tl.from(item, {
+          y: 60,
+          opacity: 0,
+          rotateX: 12,
+          scale: 0.9,
+          duration: 1,
+          ease: 'power3.out',
+          delay: (i % 3) * 0.12,
+        });
+
+        /* icon pop */
+        tl.from(
+          item.querySelector('.feature-icon'),
+          {
+            scale: 0,
+            rotation: -20,
+            duration: 0.6,
+            ease: 'back.out(2)',
+          },
+          '-=0.6'
+        );
+
+        /* text reveal */
+        tl.from(
+          item.querySelectorAll('.feature-title, .feature-desc'),
+          {
+            y: 15,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: 'power2.out',
+          },
+          '-=0.4'
+        );
+      });
+
+      /* hover tilt */
+      gsap.utils.toArray('.feature-item').forEach((item) => {
+        item.addEventListener('mousemove', (e) => {
+          const rect = item.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          gsap.to(item, {
+            rotateY: x * 10,
+            rotateX: -y * 10,
+            transformPerspective: 800,
+            duration: 0.4,
+            ease: 'power2.out',
+          });
+        });
+        item.addEventListener('mouseleave', () => {
+          gsap.to(item, {
+            rotateY: 0,
+            rotateX: 0,
+            scale: 1,
+            duration: 0.7,
+            ease: 'elastic.out(1, 0.5)',
+          });
         });
       });
     }, root);
@@ -101,6 +158,7 @@ export default function Features() {
                 </div>
                 <h3 className="feature-title">{f.title}</h3>
                 <p className="feature-desc">{f.desc}</p>
+                <div className="feature-glow" aria-hidden="true" />
               </div>
             );
           })}
