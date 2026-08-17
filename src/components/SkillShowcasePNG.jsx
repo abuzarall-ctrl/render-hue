@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import image1 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_25_AM-removebg-preview.png';
 import image2 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_32_AM-removebg-preview.png';
 import image3 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_39_AM-removebg-preview.png';
@@ -12,57 +12,62 @@ const IMAGES = [
   { src: image4, alt: 'Showcase image 4' },
 ];
 
+const DISPLAY_MS = 3200;
+const CROSSFADE_MS = 1200;
+
 export default function SkillShowcasePNG() {
-  const [index, setIndex] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [active, setActive] = useState(0);
+  const [incoming, setIncoming] = useState(-1);
+  const timerRef = useRef(null);
 
   useEffect(() => {
-    // preload
-    IMAGES.forEach((i) => {
-      const im = new Image();
-      im.src = i.src;
-    });
-
-    const prefersReduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setVisible(true);
-      return;
-    }
-
-    const visibleMs = 3500;
-    const fadeMs = 1000;
-
-    let hideTimer = null;
-    let nextTimer = null;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
 
     const schedule = () => {
-      hideTimer = setTimeout(() => setVisible(false), visibleMs);
-      nextTimer = setTimeout(() => {
-        setIndex((p) => (p + 1) % IMAGES.length);
-        setVisible(true);
-      }, visibleMs + fadeMs);
+      timerRef.current = setTimeout(() => {
+        const nextIdx = (active + 1) % IMAGES.length;
+        setIncoming(nextIdx);
+
+        const fadeTimer = setTimeout(() => {
+          setActive(nextIdx);
+          setIncoming(-1);
+          schedule();
+        }, CROSSFADE_MS);
+
+        timerRef.current = fadeTimer;
+      }, DISPLAY_MS);
     };
 
     schedule();
-
-    return () => {
-      clearTimeout(hideTimer);
-      clearTimeout(nextTimer);
-    };
-  }, [index]);
+    return () => clearTimeout(timerRef.current);
+  }, [active]);
 
   return (
-    <div className="skill-png-wrapper" aria-hidden={false}>
-      {IMAGES.map((img, i) => (
-        <img
-          key={i}
-          src={img.src}
-          alt={img.alt}
-          className={`skill-png ${i === index && visible ? 'on' : 'off'}`}
-          decoding="async"
-          loading={i === 0 ? 'eager' : 'lazy'}
-        />
-      ))}
+    <div className="skill-png-wrapper" aria-hidden="false">
+      {IMAGES.map((img, i) => {
+        const isActive = i === active;
+        const isFadingIn = i === incoming;
+
+        let state = 'skill-png';
+        if (isActive && !isFadingIn) state += ' skill-png--active';
+        else if (isFadingIn) state += ' skill-png--entering';
+        else state += ' skill-png--hidden';
+
+        return (
+          <img
+            key={i}
+            src={img.src}
+            alt={img.alt}
+            className={state}
+            decoding="async"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            draggable={false}
+          />
+        );
+      })}
     </div>
   );
 }

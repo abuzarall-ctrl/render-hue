@@ -1,3 +1,7 @@
+/* =========================================================
+   PRELOADER — ENHANCED
+   ========================================================= */
+
 .preloader {
   position: fixed;
   inset: 0;
@@ -6,119 +10,264 @@
   place-items: center;
   overflow: hidden;
   background: var(--rh-bg);
-  transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
-.preloader--leaving {
-  opacity: 0;
-  visibility: hidden;
-}
-
+/* --- Background grid --- */
 .preloader__grid {
   position: absolute;
   inset: 0;
-  opacity: 0.32;
-  background-image: linear-gradient(var(--rh-line-soft) 1px, transparent 1px), linear-gradient(90deg, var(--rh-line-soft) 1px, transparent 1px);
+  opacity: 0.18;
+  background-image:
+    linear-gradient(var(--rh-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rh-line-soft) 1px, transparent 1px);
   background-size: 3.5rem 3.5rem;
-  mask-image: radial-gradient(circle at center, black, transparent 72%);
+  mask-image: radial-gradient(circle at center, black 20%, transparent 70%);
 }
 
+/* --- Background glow orb --- */
+.preloader__glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(28, 201, 160, 0.18) 0%, transparent 65%);
+  filter: blur(60px);
+  animation: preloader-glow-drift 4s ease-in-out infinite alternate;
+}
+
+@keyframes preloader-glow-drift {
+  0%   { transform: translate(-40px, 30px); opacity: 0.6; }
+  100% { transform: translate(40px, -30px); opacity: 1; }
+}
+
+/* --- Content --- */
 .preloader__content {
   position: relative;
   display: flex;
   align-items: center;
   flex-direction: column;
-  animation: preloader-enter 0.7s var(--ease-render) both;
+  z-index: 2;
+  animation: preloader-enter 0.8s var(--ease-render) both;
 }
 
+@keyframes preloader-enter {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Logo mark wrapper --- */
 .preloader__mark-wrap {
   position: relative;
   display: grid;
-  width: 7rem;
-  height: 7rem;
+  width: 8rem;
+  height: 8rem;
   place-items: center;
 }
 
+/* --- Logo --- */
 .preloader__logo {
   position: relative;
   z-index: 1;
   width: 3rem;
   height: 3rem;
-  animation: preloader-logo 1.8s var(--ease-render) infinite alternate;
+  animation: preloader-logo-pulse 2.5s ease-in-out infinite alternate;
 }
 
-.preloader__orbit {
+@keyframes preloader-logo-pulse {
+  0%   { transform: scale(1);    filter: drop-shadow(0 0 8px rgba(28, 201, 160, 0.3)); }
+  100% { transform: scale(1.08); filter: drop-shadow(0 0 20px rgba(28, 201, 160, 0.6)); }
+}
+
+/* --- Rings --- */
+.preloader__ring {
   position: absolute;
-  border: 1px solid var(--rh-violet);
   border-radius: 50%;
+  border: 1px solid transparent;
 }
 
-.preloader__orbit--outer {
-  width: 7rem;
-  height: 7rem;
-  border-color: rgba(28, 201, 160, 0.28);
+.preloader__ring--1 {
+  width: 8rem;
+  height: 8rem;
+  border-color: rgba(28, 201, 160, 0.15);
   border-top-color: var(--rh-violet);
   border-right-color: var(--rh-magenta);
-  animation: preloader-spin 1.4s linear infinite;
+  animation: preloader-spin 2s linear infinite;
 }
 
-.preloader__orbit--inner {
-  width: 4.65rem;
-  height: 4.65rem;
-  border-color: rgba(79, 176, 168, 0.24);
+.preloader__ring--2 {
+  width: 6rem;
+  height: 6rem;
+  border-color: rgba(79, 176, 168, 0.1);
   border-bottom-color: var(--rh-magenta);
-  animation: preloader-spin 1s linear infinite reverse;
+  border-left-color: var(--rh-violet);
+  animation: preloader-spin 1.5s linear infinite reverse;
 }
 
+.preloader__ring--3 {
+  width: 4.2rem;
+  height: 4.2rem;
+  border-color: rgba(28, 201, 160, 0.08);
+  border-top-color: var(--rh-cyan);
+  animation: preloader-spin 2.8s linear infinite;
+}
+
+@keyframes preloader-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Brand --- */
 .preloader__brand {
-  margin-top: 1.6rem;
+  margin-top: 1.8rem;
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 3vw, 1.75rem);
-  letter-spacing: 0.12em;
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  letter-spacing: 0.14em;
+  background: var(--rh-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
+/* --- Percentage counter --- */
+.preloader__counter {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 0.9rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.preloader__counter-num {
+  font-size: 2.8rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--rh-text);
+  line-height: 1;
+}
+
+.preloader__counter-pct {
+  font-size: 1rem;
+  color: var(--rh-text-mute);
+}
+
+/* --- Skills labels --- */
 .preloader__skills {
   display: flex;
-  gap: 0.7rem;
-  margin-top: 0.65rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
   color: var(--rh-text-dim);
   font-family: var(--font-mono);
   font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
 }
 
-.preloader__skills span {
-  animation: preloader-skill 1.5s ease-in-out infinite;
+.preloader__skills span:not(.preloader__dot) {
+  animation: preloader-skill-pulse 2s ease-in-out infinite;
+}
+.preloader__skills span:not(.preloader__dot):nth-child(3) { animation-delay: 0.3s; }
+.preloader__skills span:not(.preloader__dot):nth-child(5) { animation-delay: 0.6s; }
+
+.preloader__dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--rh-violet);
+  opacity: 0.5;
 }
 
-.preloader__skills span:nth-child(2) { animation-delay: 0.15s; }
-.preloader__skills span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes preloader-skill-pulse {
+  0%, 100% { color: var(--rh-text-dim); }
+  50%      { color: var(--rh-violet); }
+}
 
+/* --- Progress bar --- */
 .preloader__progress {
-  width: min(12rem, 58vw);
+  width: min(14rem, 60vw);
   height: 2px;
-  margin-top: 1.4rem;
+  margin-top: 1.6rem;
   overflow: hidden;
   background: var(--rh-line);
+  border-radius: 1px;
 }
 
 .preloader__progress span {
   display: block;
   width: 100%;
   height: 100%;
-  transform: scaleX(0);
   transform-origin: left;
   background: var(--rh-gradient);
-  animation: preloader-progress 2.2s var(--ease-render) forwards;
+  transition: transform 0.1s linear;
+  border-radius: 1px;
+  box-shadow: 0 0 8px rgba(28, 201, 160, 0.4);
 }
 
-@keyframes preloader-spin { to { transform: rotate(360deg); } }
-@keyframes preloader-logo { to { transform: scale(1.1); filter: drop-shadow(0 0 12px rgba(28, 201, 160, 0.55)); } }
-@keyframes preloader-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes preloader-skill { 50% { color: var(--rh-violet); } }
-@keyframes preloader-progress { to { transform: scaleX(1); } }
+/* =========================================================
+   EXIT ANIMATION — Split curtain
+   ========================================================= */
+
+.preloader__curtain {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--rh-bg);
+  z-index: 100;
+  transform: scaleX(0);
+  transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.preloader__curtain--left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.preloader__curtain--right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.preloader--exiting .preloader__curtain--left,
+.preloader--exiting .preloader__curtain--right {
+  transform: scaleX(1);
+}
+
+.preloader--exiting .preloader__content {
+  animation: preloader-exit-content 0.45s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes preloader-exit-content {
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(4px);
+  }
+}
+
+/* Full leaving state for safety */
+.preloader--leaving {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .preloader__content, .preloader__logo, .preloader__orbit, .preloader__skills span, .preloader__progress span { animation: none; }
-  .preloader__progress span { transform: scaleX(1); }
+  .preloader__content,
+  .preloader__logo,
+  .preloader__ring,
+  .preloader__skills span,
+  .preloader__glow {
+    animation: none !important;
+  }
+
+  .preloader__progress span {
+    transform: scaleX(1) !important;
+  }
+
+  .preloader__curtain {
+    transition: none !important;
+  }
 }
