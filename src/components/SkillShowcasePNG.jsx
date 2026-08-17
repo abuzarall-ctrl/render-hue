@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import image1 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_25_AM-removebg-preview.png';
 import image2 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_32_AM-removebg-preview.png';
@@ -14,155 +14,103 @@ const IMAGES = [
 ];
 
 const HOLD_MS = 3600;
-const TRANSITION_MS = 1000;
-
-const KB_PRESETS = [
-  { from: { scale: 1, x: -2, y: -1 }, to: { scale: 1.12, x: 2, y: 1 } },
-  { from: { scale: 1.08, x: 2, y: 1 }, to: { scale: 1, x: -2, y: -1 } },
-  { from: { scale: 1, x: 1, y: 2 }, to: { scale: 1.1, x: -1, y: -2 } },
-  { from: { scale: 1.06, x: -1, y: 2 }, to: { scale: 1, x: 1, y: -2 } },
-];
+const FADE_MS = 900;
 
 export default function SkillShowcasePNG() {
   const rootRef = useRef(null);
-  const slideRefs = useRef([]);
+  const slidesRef = useRef([]);
   const labelRef = useRef(null);
   const scanRef = useRef(null);
-  const dotRefs = useRef([]);
-  const activeRef = useRef(0);
+  const dotsRef = useRef([]);
+  const idxRef = useRef(0);
+  const busyRef = useRef(false);
   const timerRef = useRef(null);
-  const kbTweenRef = useRef(null);
-  const transitioningRef = useRef(false);
 
-  const goTo = useCallback((nextIdx) => {
-    if (transitioningRef.current) return;
+  const transition = (to) => {
+    if (busyRef.current) return;
+    const from = idxRef.current;
+    if (from === to) return;
 
-    const root = rootRef.current;
-    if (!root) return;
-
-    const prevIdx = activeRef.current;
-    if (prevIdx === nextIdx) return;
-
-    const prevSlide = slideRefs.current[prevIdx];
-    const nextSlide = slideRefs.current[nextIdx];
+    const fromEl = slidesRef.current[from];
+    const toEl = slidesRef.current[to];
     const label = labelRef.current;
-    const scan = scanRef.current;
+    if (!fromEl || !toEl) return;
 
-    if (!prevSlide || !nextSlide) return;
+    busyRef.current = true;
 
-    transitioningRef.current = true;
-
-    if (kbTweenRef.current) {
-      kbTweenRef.current.kill();
-    }
-
-    /* Scan-line sweep */
-    if (scan) {
-      gsap.fromTo(scan,
+    /* scan line */
+    if (scanRef.current) {
+      gsap.fromTo(scanRef.current,
         { x: '-100%', opacity: 1 },
-        { x: '100%', opacity: 1, duration: 0.5, ease: 'power2.inOut' }
+        { x: '100%', opacity: 1, duration: 0.45, ease: 'power2.inOut' }
       );
     }
 
-    /* Set the correct label text IMMEDIATELY */
+    /* label */
     if (label) {
-      label.textContent = IMAGES[nextIdx].label;
-    }
-
-    /* Fade out label first */
-    if (label) {
+      gsap.killTweensOf(label);
       gsap.to(label, {
-        opacity: 0,
-        y: -6,
-        duration: 0.2,
-        ease: 'power2.in',
+        opacity: 0, y: -5, duration: 0.18, ease: 'power2.in',
         onComplete: () => {
+          label.textContent = IMAGES[to].label;
           gsap.fromTo(label,
-            { y: 6, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' }
+            { y: 5, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.3, ease: 'power2.out' }
           );
-        }
+        },
       });
     }
 
-    /* Dots */
-    dotRefs.current.forEach((dot, i) => {
-      if (!dot) return;
-      gsap.to(dot, {
-        scale: i === nextIdx ? 1.4 : 1,
-        opacity: i === nextIdx ? 1 : 0.35,
-        duration: 0.35,
+    /* dots */
+    dotsRef.current.forEach((d, i) => {
+      if (!d) return;
+      gsap.to(d, {
+        scale: i === to ? 1.4 : 1,
+        opacity: i === to ? 1 : 0.3,
+        duration: 0.3,
         ease: 'power2.out',
       });
     });
 
-    /* Outgoing slide: fade out + scale up */
-    gsap.to(prevSlide, {
-      scale: 1.08,
+    /* outgoing slide — fade out */
+    gsap.to(fromEl, {
       opacity: 0,
-      duration: TRANSITION_MS / 1000,
+      duration: FADE_MS / 1000,
       ease: 'power2.inOut',
     });
 
-    /* Incoming slide: fade in from slightly smaller */
-    gsap.fromTo(nextSlide,
-      { opacity: 0, scale: 0.92, y: 12 },
-      {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        duration: TRANSITION_MS / 1000,
-        ease: 'power3.out',
-        onComplete: () => {
-          transitioningRef.current = false;
-        }
-      }
-    );
-
-    /* Ken Burns on incoming */
-    const kb = KB_PRESETS[nextIdx % KB_PRESETS.length];
-    gsap.set(nextSlide, { ...kb.from, opacity: 0 });
-    kbTweenRef.current = gsap.to(nextSlide, {
-      ...kb.to,
-      duration: HOLD_MS / 1000,
-      ease: 'none',
-      delay: TRANSITION_MS / 1000,
+    /* incoming slide — fade in */
+    gsap.to(toEl, {
+      opacity: 1,
+      duration: FADE_MS / 1000,
+      ease: 'power2.out',
+      onComplete: () => {
+        busyRef.current = false;
+      },
     });
 
-    activeRef.current = nextIdx;
-  }, []);
+    idxRef.current = to;
+  };
 
-  /* Auto-advance */
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
 
-    const tick = () => {
-      const next = (activeRef.current + 1) % IMAGES.length;
-      goTo(next);
-      timerRef.current = setTimeout(tick, HOLD_MS + TRANSITION_MS);
-    };
-
-    /* Initial Ken Burns on first slide */
-    const firstKb = KB_PRESETS[0];
-    if (slideRefs.current[0]) {
-      gsap.set(slideRefs.current[0], { ...firstKb.from, opacity: 1 });
-      kbTweenRef.current = gsap.to(slideRefs.current[0], {
-        ...firstKb.to,
-        duration: HOLD_MS / 1000,
-        ease: 'none',
-      });
+    /* show first slide */
+    const first = slidesRef.current[0];
+    if (first) {
+      gsap.set(first, { opacity: 1 });
     }
 
-    timerRef.current = setTimeout(tick, HOLD_MS + TRANSITION_MS);
-
-    return () => {
-      clearTimeout(timerRef.current);
-      if (kbTweenRef.current) kbTweenRef.current.kill();
+    const tick = () => {
+      const next = (idxRef.current + 1) % IMAGES.length;
+      transition(next);
+      timerRef.current = setTimeout(tick, HOLD_MS + FADE_MS);
     };
-  }, [goTo]);
+    timerRef.current = setTimeout(tick, HOLD_MS + FADE_MS);
+
+    return () => clearTimeout(timerRef.current);
+  }, []);
 
   return (
     <div className="ss-showcase" ref={rootRef}>
@@ -174,10 +122,10 @@ export default function SkillShowcasePNG() {
         {IMAGES.map((img, i) => (
           <img
             key={i}
-            ref={(el) => { slideRefs.current[i] = el; }}
+            ref={(el) => { slidesRef.current[i] = el; }}
             src={img.src}
             alt={img.label}
-            className={`ss-showcase__slide ${i === 0 ? '' : 'ss-showcase__slide--hidden'}`}
+            className={`ss-showcase__slide${i === 0 ? '' : ' ss-showcase__slide--hidden'}`}
             draggable={false}
             decoding="async"
             loading={i === 0 ? 'eager' : 'lazy'}
@@ -195,10 +143,10 @@ export default function SkillShowcasePNG() {
         {IMAGES.map((_, i) => (
           <button
             key={i}
-            ref={(el) => { dotRefs.current[i] = el; }}
-            className={`ss-showcase__dot ${i === 0 ? 'ss-showcase__dot--active' : ''}`}
+            ref={(el) => { dotsRef.current[i] = el; }}
+            className={`ss-showcase__dot${i === 0 ? ' ss-showcase__dot--active' : ''}`}
             aria-label={`Go to slide ${i + 1}`}
-            onClick={() => goTo(i)}
+            onClick={() => transition(i)}
           />
         ))}
       </div>
