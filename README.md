@@ -3,9 +3,9 @@
 Cinematic agency website for **Render Hue** (web applications, graphic design,
 AI automation with n8n, and Absolute Guider consulting).
 
-This is the **frontend only** (React + Vite + GSAP). Backend (Express +
-PostgreSQL) is not wired up yet — the contact form currently shows a
-placeholder confirmation instead of actually sending data anywhere.
+The frontend is backed by an Express API with optional PostgreSQL persistence.
+The contact form stores submissions when `DATABASE_URL` is configured, and the
+portfolio reads published records from PostgreSQL with a static fallback.
 
 ## Stack
 
@@ -13,6 +13,7 @@ placeholder confirmation instead of actually sending data anywhere.
 - React Router (multi-page: Home, Services, Portfolio, About, Contact)
 - GSAP + ScrollTrigger (scroll animations, pinned zoom transitions)
 - Lenis (smooth scroll)
+- Express + PostgreSQL API
 
 ## Run it locally
 
@@ -22,6 +23,22 @@ npm run dev
 ```
 
 Then open the URL shown in the terminal (usually `http://localhost:5173`).
+
+To run the API locally, copy `.env.example` to `.env`, configure
+`DATABASE_URL`, initialize `db/init.sql`, then run:
+
+```bash
+npm run start:api
+```
+
+For the complete frontend, API, and PostgreSQL stack:
+
+```bash
+docker compose up --build
+```
+
+The API exposes `GET /api/health`, `GET /api/portfolio`, and
+`POST /api/contact`.
 
 ## Build for production
 
@@ -43,9 +60,11 @@ src/
   styles/tokens.css   Design tokens (colors, type, spacing)
 ```
 
-## What's next
+## Launch checklist
 
-- Express + PostgreSQL backend: contact form storage, admin panel
-  (login-protected) to manage Services and Portfolio entries
-- Replace placeholder portfolio gradients with real project images
-- Connect Contact page form to the backend once it exists
+- Set `DATABASE_URL`, `FRONTEND_ORIGIN`, and `NODE_ENV` in production.
+- Replace the seeded portfolio descriptions and testimonial copy with approved
+  client content and supply media URLs in `portfolio_projects.media_url`.
+- Run `npm run lint` and `npm run build` before deployment.
+- Verify `/api/health`, contact submission delivery, keyboard navigation, and
+  reduced-motion behavior on the deployed environment.

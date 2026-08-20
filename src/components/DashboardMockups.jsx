@@ -18,7 +18,7 @@ const stat = {
   padding: "10px",
 };
 
-const statLabel = { fontSize: "11px", color: "#888780" };
+const statLabel = { fontSize: "11px", color: "#c4c1ba" };
 const statValue = { fontSize: "20px", fontWeight: 500, color: "#5dcaa5" };
 const eyebrow = {
   fontSize: "13px",
@@ -96,7 +96,7 @@ export function AIAutomationMockup() {
         <div style={stat}><div style={statLabel}>Success rate</div><div style={statValue}>98.6%</div></div>
       </div>
       <div style={{ ...stat, padding: "12px", display: "flex", justifyContent: "space-between" }}>
-        <span style={{ fontSize: "12px", color: "#888780" }}>Tasks executed</span>
+        <span style={{ fontSize: "12px", color: "#c4c1ba" }}>Tasks executed</span>
         <span style={{ fontSize: "12px", color: "#5dcaa5" }}>3,680</span>
       </div>
     </div>

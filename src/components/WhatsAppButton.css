@@ -1,8 +1,8 @@
 .whatsapp-button {
   position: fixed;
-  right: clamp(1rem, 3vw, 2rem);
-  bottom: clamp(1rem, 3vw, 2rem);
-  z-index: 20;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 90;
   display: grid;
   width: 3.25rem;
   height: 3.25rem;
@@ -25,4 +25,11 @@
   background: var(--rh-violet);
   color: var(--rh-bg);
   box-shadow: 0 14px 34px rgba(28, 201, 160, 0.38);
+}
+
+@media (max-width: 640px) {
+  .whatsapp-button {
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+  }
 }

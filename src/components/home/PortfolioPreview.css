@@ -4,7 +4,7 @@
 
 .pp__head {
   position: relative;
-  margin-bottom: 3.5rem;
+  margin-bottom: 4.5rem;
 }
 
 .pp__title {
@@ -33,7 +33,7 @@
 .pp-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
+  gap: 2rem;
   perspective: 1200px;
 }
 

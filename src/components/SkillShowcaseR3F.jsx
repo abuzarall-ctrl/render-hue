@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useTexture, OrbitControls } from '@react-three/drei';
+import { Suspense, useEffect, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 
 import image1 from '../assets/ChatGPT_Image_Aug_14__2026__11_52_25_AM-removebg-preview.png';
@@ -11,10 +11,10 @@ import image4 from '../assets/ChatGPT_Image_Aug_14__2026__11_57_26_AM-removebg-p
 import './SkillShowcaseR3F.css';
 
 const IMAGES = [
-  { src: image1, alt: 'Showcase image 1' },
-  { src: image2, alt: 'Showcase image 2' },
-  { src: image3, alt: 'Showcase image 3' },
-  { src: image4, alt: 'Showcase image 4' },
+  { src: image1, alt: 'UI/UX design showcase' },
+  { src: image2, alt: 'Graphic design showcase' },
+  { src: image3, alt: 'SaaS dashboard showcase' },
+  { src: image4, alt: 'AI automation showcase' },
 ];
 
 function Planes({ textures, indexRef, transitionRef }) {
@@ -42,15 +42,13 @@ function Planes({ textures, indexRef, transitionRef }) {
         : 0;
       const t = transitionRef.current;
 
-      // determine target opacity
-      let target = 0;
-      if (!t.active) {
-        target = i === currentIndex ? 1 : 0;
-      } else {
-        if (i === t.from) target = 1 - t.progress;
-        else if (i === t.to) target = t.progress;
-        else target = 0;
-      }
+      const target = !t.active
+        ? (i === currentIndex ? 1 : 0)
+        : i === t.from
+          ? 1 - t.progress
+          : i === t.to
+            ? t.progress
+            : 0;
 
       // lerp for smoothness
       m.material.opacity += (target - m.material.opacity) * Math.min(1, delta * 8);
@@ -89,13 +87,15 @@ function Planes({ textures, indexRef, transitionRef }) {
   );
 }
 
-function Scene({ images }) {
+function Scene({ images, paused }) {
   const textures = useTexture(images.map((i) => i.src));
   const indexRef = useRef({ currentState: { currentIndex: 0 } });
   const transitionRef = useRef({ active: false, from: 0, to: 1, progress: 0, fade: 1 });
 
   // cycling logic
   useEffect(() => {
+    if (paused) return undefined;
+
     let mounted = true;
     const visible = 3.5;
     const fade = 1.0;
@@ -133,7 +133,7 @@ function Scene({ images }) {
       mounted = false;
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [images.length]);
+  }, [images.length, paused]);
 
   // lights
   return (
@@ -151,14 +151,14 @@ function Scene({ images }) {
 }
 
 export default function SkillShowcaseR3F() {
-  const prefersReduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   return (
     <div className="skill-r3f-wrapper" aria-hidden={false}>
-      <Canvas camera={{ position: [0, 0, 2.2], fov: 40 }} dpr={Math.min(2, window.devicePixelRatio || 1)}>
-        <Scene images={IMAGES} />
+      <Canvas camera={{ position: [0, 0, 2.2], fov: 40 }} dpr={Math.min(1.5, window.devicePixelRatio || 1)}>
+        <Scene images={IMAGES} paused={prefersReduced} />
       </Canvas>
-      <noscript className="skill-fallback">{/* fallback could show first image */}</noscript>
+      <noscript className="skill-fallback">Enable JavaScript to view the showcase.</noscript>
     </div>
   );
 }

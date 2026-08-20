@@ -19,13 +19,31 @@ export default function Contact() {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Backend isn't wired up yet — this is a UI-only placeholder for now.
+    
+    // Frontend validation
+    if (!form.name || !form.email || !form.message) {
+      setStatus('error');
+      return;
+    }
+
     setStatus('sending');
-    setTimeout(() => {
+    
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.message || 'Unable to send message');
       setStatus('sent');
-    }, 900);
+    } catch (error) {
+      console.error('Form submission error:', error);
+      setStatus('error');
+    }
   };
 
   return (
@@ -44,7 +62,7 @@ export default function Contact() {
 
       <section className="ct-body">
         <div className="rh-container ct-grid">
-          <form className="ct-form" onSubmit={handleSubmit}>
+          <form className="ct-form" onSubmit={handleSubmit} aria-busy={status === 'sending'}>
             <div className="ct-field">
               <label htmlFor="name">Name</label>
               <input
@@ -101,7 +119,12 @@ export default function Contact() {
 
             {status === 'sent' && (
               <p className="ct-status ct-status--ok" role="status">
-                Message captured. (Backend connection comes next — nothing was sent yet.)
+                Thanks. Your message has been sent and we&apos;ll reply within one business day.
+              </p>
+            )}
+            {status === 'error' && (
+              <p className="ct-status ct-status--error" role="alert">
+                We couldn&apos;t send your message. Please try again or email hello@renderhue.studio.
               </p>
             )}
           </form>

@@ -1,6 +1,6 @@
 .footer {
   border-top: 1px solid var(--rh-line-soft);
-  padding: 5rem 0 2.5rem;
+  padding: 5rem 0 7rem;
   background: var(--rh-bg);
 }
 
@@ -75,5 +75,11 @@
   .footer__bottom {
     flex-direction: column;
     gap: 0.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer {
+    padding-bottom: 8rem;
   }
 }

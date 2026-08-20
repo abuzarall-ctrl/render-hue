@@ -44,7 +44,7 @@ export default function SkillShowcase() {
 
     const tl = gsap.timeline({ repeat: -1 });
 
-    imgRefs.current.forEach((el, idx) => {
+    imgRefs.current.forEach((el) => {
       if (!el) return;
       // ensure starting state
       gsap.set(el, { autoAlpha: 0, scale: 0.97, y: -8, boxShadow: '0px 0px 0px rgba(0,0,0,0)' });

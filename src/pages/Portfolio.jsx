@@ -3,7 +3,7 @@ import gsap from 'gsap';
 
 const CATEGORIES = ['All', 'Web Applications', 'Graphic Design', 'AI Automation'];
 
-const PROJECTS = [
+const FALLBACK_PROJECTS = [
   { name: 'Northbound Logistics', category: 'Web Applications', desc: 'Fleet management dashboard with real-time tracking, route optimization, and driver coordination for a regional freight company.', hue: 'linear-gradient(135deg, #8a73ff, #2a1f5c)' },
   { name: 'Aurelia Skincare', category: 'Graphic Design', desc: 'Full brand identity system including logo, packaging design, social media templates, and retail signage for a luxury skincare line.', hue: 'linear-gradient(135deg, #ff9e47, #6b3315)' },
   { name: 'Pulse CRM Sync', category: 'AI Automation', desc: 'Custom n8n workflow connecting CRM, email marketing, and billing systems with real-time data synchronization.', hue: 'linear-gradient(135deg, #c06aff, #3a1f5c)' },
@@ -20,10 +20,18 @@ const PROJECTS = [
 
 export default function Portfolio() {
   const [active, setActive] = useState('All');
+  const [projects, setProjects] = useState(FALLBACK_PROJECTS);
   const gridRef = useRef(null);
 
+  useEffect(() => {
+    fetch('/api/portfolio')
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Portfolio unavailable')))
+      .then((items) => setProjects(items))
+      .catch(() => undefined);
+  }, []);
+
   const filtered =
-    active === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === active);
+    active === 'All' ? projects : projects.filter((p) => p.category === active);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -75,7 +83,14 @@ export default function Portfolio() {
           <div className="pf-grid" ref={gridRef}>
             {filtered.map((p) => (
               <article className="pf-card" key={p.name}>
-                <div className="pf-card__visual" style={{ background: p.hue }} />
+                <div
+                  className="pf-card__visual"
+                  style={{ background: p.hue || 'var(--rh-gradient)' }}
+                  role="img"
+                  aria-label={p.mediaAlt || `${p.name} project preview`}
+                >
+                  {p.mediaUrl && <img src={p.mediaUrl} alt={p.mediaAlt || ''} loading="lazy" />}
+                </div>
                 <div className="pf-card__body">
                   <span className="pf-card__cat">{p.category}</span>
                   <h3>{p.name}</h3>

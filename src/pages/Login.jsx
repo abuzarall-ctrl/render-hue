@@ -11,7 +11,6 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
 
   const rootRef = useRef(null);
-  const cardRef = useRef(null);
 
   /* entrance animation */
   useEffect(() => {

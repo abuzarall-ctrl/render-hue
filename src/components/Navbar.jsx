@@ -54,6 +54,15 @@ export default function Navbar() {
     }
   }, [menuOpen]);
 
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`} ref={navRef}>
       <div className="navbar__inner rh-container">
@@ -82,6 +91,7 @@ export default function Navbar() {
           className={`navbar__burger ${menuOpen ? 'is-open' : ''}`}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
           onClick={() => setMenuOpen((v) => !v)}
         >
           <span />
@@ -91,7 +101,11 @@ export default function Navbar() {
 
       <div
         ref={menuRef}
+        id="mobile-navigation"
         className="navbar__mobile"
+        role="navigation"
+        aria-label="Mobile primary"
+          aria-hidden={!menuOpen}
         style={{ clipPath: 'inset(0 0 100% 0)', display: menuOpen ? 'flex' : 'none' }}
       >
         {LINKS.map((l) => (

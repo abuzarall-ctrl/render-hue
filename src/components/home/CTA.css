@@ -50,12 +50,12 @@
 
 .cta__title {
   font-size: clamp(2.75rem, 8vw, 6rem);
-  margin-bottom: 1.75rem;
+  margin-bottom: 2.25rem;
 }
 
 .cta__sub {
   color: var(--rh-text-dim);
   font-size: 1.1rem;
   max-width: 44ch;
-  margin-bottom: 2.5rem;
+  margin-bottom: 3rem;
 }
